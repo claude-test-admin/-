@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Liquid Glass — iOS Style</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 背景画像レイヤー -->
+  <div class="background">
+    <img id="bg-image" alt="" />
+  </div>
+  <div class="background-overlay"></div>
+
+  <!-- ナビゲーションバー -->
+  <nav class="glass-nav">
+    <div class="nav-logo">
+      <span class="logo-dot"></span>
+      Liquid<span class="logo-accent">Glass</span>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="glass-button-pill">
+      <span>Sign In</span>
+    </button>
+  </nav>
+
+  <!-- ヒーローセクション -->
+  <section class="hero" id="home">
+    <div class="hero-content glass-card hero-card">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        New · iOS 26 Inspired
+      </div>
+      <h1 class="hero-title">
+        Liquid Glass<br/>
+        <span class="gradient-text">Design System</span>
+      </h1>
+      <p class="hero-subtitle">
+        光を屈折させ、背景と溶け合う透明感。
+        次世代のインターフェースを、今すぐ体験する。
+      </p>
+      <div class="hero-actions">
+        <button class="glass-button primary">
+          <span>Get Started</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+        <button class="glass-button">
+          <span>Learn More</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 浮遊する小さなガラスパネル -->
+    <div class="floating-panel panel-1 glass-card">
+      <div class="panel-icon">◐</div>
+      <div class="panel-text">
+        <div class="panel-title">Refraction</div>
+        <div class="panel-sub">屈折表現</div>
+      </div>
+    </div>
+
+    <div class="floating-panel panel-2 glass-card">
+      <div class="panel-icon">✦</div>
+      <div class="panel-text">
+        <div class="panel-title">Specular</div>
+        <div class="panel-sub">鏡面反射</div>
+      </div>
+    </div>
+
+    <div class="floating-panel panel-3 glass-card">
+      <div class="panel-icon">◯</div>
+      <div class="panel-text">
+        <div class="panel-title">Depth</div>
+        <div class="panel-sub">奥行き</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- フィーチャーセクション -->
+  <section class="features" id="features">
+    <h2 class="section-title">Glass Components</h2>
+    <p class="section-subtitle">透明感のあるUIエレメント</p>
+
+    <div class="features-grid">
+      <div class="glass-card feature-card">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">⌘</div>
+        </div>
+        <h3>Translucent</h3>
+        <p>背景の色彩を取り込みながら、洗練された透明感を保ちます。</p>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">◈</div>
+        </div>
+        <h3>Adaptive Blur</h3>
+        <p>コンテンツの可読性を最大化する、適応的なブラー処理。</p>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">✧</div>
+        </div>
+        <h3>Edge Light</h3>
+        <p>縁に走る微細な光が、ガラスの存在を浮かび上がらせます。</p>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">◐</div>
+        </div>
+        <h3>Liquid Motion</h3>
+        <p>触れるたびに反応する、滑らかで有機的なモーション。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ミュージックプレーヤー風カード -->
+  <section class="player-section" id="gallery">
+    <h2 class="section-title">Now Playing</h2>
+    <p class="section-subtitle">透過するコントロールパネル</p>
+
+    <div class="glass-card player-card">
+      <div class="player-art">
+        <div class="art-inner"></div>
+      </div>
+      <div class="player-info">
+        <div class="player-track">Crystal Waves</div>
+        <div class="player-artist">Aurora · Liquid Sessions</div>
+        <div class="player-progress">
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+            <div class="progress-thumb"></div>
+          </div>
+          <div class="progress-time">
+            <span>1:24</span>
+            <span>3:48</span>
+          </div>
+        </div>
+        <div class="player-controls">
+          <button class="ctrl-btn glass-button-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 20L9 12l10-8v16zM5 4h2v16H5V4z"/></svg>
+          </button>
+          <button class="ctrl-btn ctrl-play glass-button-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5z"/></svg>
+          </button>
+          <button class="ctrl-btn glass-button-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4zm12 0h2v16h-2V4z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- お問い合わせセクション -->
+  <section class="contact" id="contact">
+    <div class="glass-card contact-card">
+      <h2 class="contact-title">Stay in the Loop</h2>
+      <p class="contact-sub">最新のアップデートを受け取る</p>
+      <form class="contact-form" onsubmit="event.preventDefault(); subscribe();">
+        <input type="email" placeholder="your@email.com" class="glass-input" id="email-input" required />
+        <button type="submit" class="glass-button primary">
+          <span>Subscribe</span>
+        </button>
+      </form>
+      <div class="contact-message" id="contact-msg"></div>
+    </div>
+  </section>
+
+  <footer class="glass-footer">
+    <p>© 2026 LiquidGlass · Crafted with light & transparency</p>
+  </footer>
+
+  <!-- リキッドグラスのカスタムカーソル -->
+  <div id="cursor-glass" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+  <script src="liquid-glass.js"></script>
+</body>
+</html>

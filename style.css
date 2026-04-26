@@ -1,0 +1,776 @@
+/* =========================================================
+   Liquid Glass Design — iOS 26 Inspired
+   ========================================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-border-strong: rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.18),
+                  0 1px 0 rgba(255, 255, 255, 0.4) inset,
+                  0 -1px 0 rgba(255, 255, 255, 0.08) inset;
+  --glass-blur: 24px;
+  --text-primary: rgba(255, 255, 255, 0.96);
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.54);
+  --accent-1: #ff6ec7;
+  --accent-2: #7b9bff;
+  --accent-3: #6effe1;
+}
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+               "Helvetica Neue", "Hiragino Sans", "ヒラギノ角ゴ ProN W3",
+               "Yu Gothic", sans-serif;
+  color: var(--text-primary);
+  background: transparent;
+  overflow-x: hidden;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+html {
+  /* 画像が読み込めない最終フォールバック */
+  background:
+    radial-gradient(circle at 30% 40%, #d4a5b9 0%, transparent 55%),
+    radial-gradient(circle at 70% 60%, #8a7ca8 0%, transparent 55%),
+    linear-gradient(135deg, #2a1a2e 0%, #4a2c4e 100%);
+  background-attachment: fixed;
+}
+
+/* ===== 背景画像 ===== */
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* 画像読み込み前の美しいグラデーション */
+  background:
+    radial-gradient(circle at 30% 40%, #d4a5b9 0%, transparent 55%),
+    radial-gradient(circle at 70% 60%, #8a7ca8 0%, transparent 55%),
+    linear-gradient(135deg, #2a1a2e 0%, #4a2c4e 100%);
+}
+
+.background img {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  filter: saturate(1.08) contrast(1.02);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  will-change: transform;
+}
+
+.background img.loaded {
+  opacity: 1;
+}
+
+.background-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 110, 199, 0.18), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(123, 155, 255, 0.16), transparent 50%),
+    radial-gradient(circle at 50% 100%, rgba(110, 255, 225, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(10, 6, 18, 0.15) 0%, rgba(10, 6, 18, 0.55) 100%);
+}
+
+/* 背景レイヤーより前面にコンテンツを配置 */
+.hero,
+.features,
+.player-section,
+.contact,
+.glass-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* =========================================================
+   GLASS CARD ベース — リキッドグラスの中核
+   ========================================================= */
+
+.glass-card {
+  position: relative;
+  /* 背景は LiquidGlass JS によって rgba(255,255,255,0.04) に上書きされる */
+  background: rgba(255, 255, 255, 0.04);
+  /* JS が backdrop-filter に SVG 屈折フィルターを設定するため初期値は最小限 */
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.4s ease;
+
+  /* マウス追従用 CSS 変数 */
+  --lg-mx: 50%;
+  --lg-my: 0%;
+  --lg-mouse-opacity: 0;
+}
+
+/* 上端の微細な鏡面ハイライト + マウス追従ハイライト */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    /* マウス位置の光 */
+    radial-gradient(
+      circle at var(--lg-mx) var(--lg-my),
+      rgba(255, 255, 255, calc(0.22 * var(--lg-mouse-opacity))) 0%,
+      rgba(255, 255, 255, 0) 40%
+    ),
+    /* 上端の控えめなシーン */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(255, 255, 255, 0.02) 35%,
+      transparent 70%
+    );
+  transition: background 0.2s ease;
+  z-index: 1;
+}
+
+/* 縁の光のリング(屈折で歪んだ縁を引き締める) */
+.glass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 30%,
+    rgba(255, 255, 255, 0.08) 70%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 48px rgba(0, 0, 0, 0.28),
+              0 1px 0 rgba(255, 255, 255, 0.5) inset,
+              0 -1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+/* =========================================================
+   ナビゲーション
+   ========================================================= */
+
+.glass-nav {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 10px 14px 10px 24px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2),
+              0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  z-index: 100;
+  max-width: calc(100% - 32px);
+}
+
+.nav-logo {
+  font-weight: 700;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  box-shadow: 0 0 12px rgba(255, 110, 199, 0.6);
+}
+.logo-accent {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nav-menu {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+}
+.nav-menu a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+.nav-menu a:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+.nav-menu a.active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+}
+
+/* =========================================================
+   ボタン
+   ========================================================= */
+
+.glass-button,
+.glass-button-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  color: var(--text-primary);
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15),
+              0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  overflow: hidden;
+}
+
+.glass-button-pill {
+  border-radius: 999px;
+  padding: 10px 20px;
+}
+
+.glass-button:hover,
+.glass-button-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22),
+              0 1px 0 rgba(255, 255, 255, 0.5) inset;
+}
+
+.glass-button:active,
+.glass-button-pill:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.glass-button.primary {
+  background: linear-gradient(135deg,
+              rgba(255, 110, 199, 0.45),
+              rgba(123, 155, 255, 0.45));
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.glass-button.primary:hover {
+  background: linear-gradient(135deg,
+              rgba(255, 110, 199, 0.6),
+              rgba(123, 155, 255, 0.6));
+}
+
+/* =========================================================
+   ヒーローセクション
+   ========================================================= */
+
+.hero {
+  min-height: 100vh;
+  padding: 120px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.hero-card {
+  max-width: 720px;
+  width: 100%;
+  padding: 56px 48px;
+  text-align: center;
+  border-radius: 36px;
+}
+.hero-card::before { border-radius: 36px 36px 0 0; }
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+.badge-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-3);
+  box-shadow: 0 0 8px var(--accent-3);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% { opacity: 0.5; }
+}
+
+.hero-title {
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin-bottom: 20px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 50%, var(--accent-3) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 17px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 480px;
+  margin: 0 auto 36px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 浮遊パネル */
+.floating-panel {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 13px;
+  animation: float 6s ease-in-out infinite;
+}
+.floating-panel::before { border-radius: 18px 18px 0 0; }
+
+.panel-icon {
+  width: 36px; height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 110, 199, 0.4), rgba(123, 155, 255, 0.4));
+  border-radius: 10px;
+  font-size: 18px;
+}
+.panel-title { font-weight: 600; font-size: 13.5px; }
+.panel-sub   { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.panel-1 { top: 16%; left: 6%; animation-delay: 0s; }
+.panel-2 { top: 24%; right: 8%; animation-delay: 1.5s; }
+.panel-3 { bottom: 18%; left: 10%; animation-delay: 3s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+/* =========================================================
+   フィーチャーセクション
+   ========================================================= */
+
+.features,
+.player-section,
+.contact {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 80px 24px;
+}
+
+.section-title {
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.section-subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 16px;
+  margin-bottom: 48px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.feature-card {
+  padding: 32px 28px;
+  border-radius: 24px;
+}
+.feature-card::before { border-radius: 24px 24px 0 0; }
+
+.feature-icon-wrap {
+  width: 56px; height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 110, 199, 0.35), rgba(123, 155, 255, 0.35));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  font-size: 26px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15),
+              0 1px 0 rgba(255, 255, 255, 0.4) inset;
+}
+
+.feature-card h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.feature-card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   プレイヤーカード
+   ========================================================= */
+
+.player-card {
+  display: flex;
+  gap: 28px;
+  padding: 28px;
+  align-items: center;
+  max-width: 720px;
+  margin: 0 auto;
+  border-radius: 28px;
+}
+.player-card::before { border-radius: 28px 28px 0 0; }
+
+.player-art {
+  width: 140px; height: 140px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(255, 110, 199, 0.3);
+}
+.art-inner {
+  position: absolute;
+  inset: 8px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), transparent 60%),
+              linear-gradient(135deg, rgba(255, 110, 199, 0.7), rgba(110, 255, 225, 0.5));
+  animation: spin 12s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.player-info {
+  flex: 1;
+  min-width: 0;
+}
+.player-track {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.player-artist {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  margin-top: 2px;
+}
+
+.player-progress { margin: 18px 0 14px; }
+
+.progress-bar {
+  position: relative;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  overflow: visible;
+}
+.progress-fill {
+  height: 100%;
+  width: 38%;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+  border-radius: 999px;
+}
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: 38%;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: white;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.progress-time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ctrl-btn {
+  width: 42px; height: 42px;
+  padding: 0;
+}
+.ctrl-play {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, rgba(255, 110, 199, 0.5), rgba(123, 155, 255, 0.5));
+}
+
+/* =========================================================
+   コンタクト
+   ========================================================= */
+
+.contact-card {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 44px 36px;
+  text-align: center;
+  border-radius: 28px;
+}
+.contact-card::before { border-radius: 28px 28px 0 0; }
+
+.contact-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.contact-sub {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  margin-bottom: 24px;
+}
+
+.contact-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.glass-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  color: var(--text-primary);
+  font-size: 14.5px;
+  font-family: inherit;
+  outline: none;
+  transition: all 0.3s ease;
+}
+.glass-input::placeholder { color: var(--text-muted); }
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+}
+
+.contact-message {
+  margin-top: 16px;
+  min-height: 20px;
+  font-size: 13.5px;
+  color: var(--accent-3);
+  font-weight: 600;
+}
+
+/* =========================================================
+   フッター
+   ========================================================= */
+
+.glass-footer {
+  text-align: center;
+  padding: 40px 24px 60px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* =========================================================
+   レスポンシブ
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .glass-nav { gap: 12px; padding: 8px 8px 8px 16px; }
+  .nav-menu { display: none; }
+  .floating-panel { display: none; }
+  .hero-card { padding: 40px 28px; }
+  .player-card { flex-direction: column; text-align: center; padding: 24px; }
+  .player-art { width: 180px; height: 180px; }
+}
+
+/* スクロールバー */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* =========================================================
+   リキッドグラス カスタムカーソル
+   ========================================================= */
+
+/* 背景上ではネイティブカーソルを隠す */
+body { cursor: none; }
+
+/* インタラクティブ要素ではネイティブカーソルを再表示 */
+a, button, input, textarea, select,
+.glass-button, .glass-button-pill,
+.ctrl-btn, .nav-menu a,
+[role="button"], [onclick] {
+  cursor: pointer;
+}
+.glass-input { cursor: text; }
+.progress-bar { cursor: pointer; }
+
+/* タッチデバイスでは無効化 */
+@media (hover: none) {
+  body { cursor: auto; }
+  #cursor-glass { display: none; }
+}
+
+#cursor-glass {
+  position: fixed;
+  top: 0; left: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.32),
+    0 1px 0 rgba(255, 255, 255, 0.55) inset,
+    0 -1px 0 rgba(255, 255, 255, 0.12) inset;
+  opacity: 0;
+  transition: opacity 0.25s ease,
+              width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#cursor-glass.visible { opacity: 1; }
+
+/* インタラクティブ要素上ではフェードアウト */
+#cursor-glass.hover-interactive {
+  opacity: 0;
+  width: 24px;
+  height: 24px;
+}
+
+/* クリック中は少し縮む */
+#cursor-glass.pressed {
+  width: 44px;
+  height: 44px;
+}
+
+/* カーソル内側の鏡面ハイライト */
+#cursor-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 25%,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.12) 18%,
+      transparent 45%),
+    radial-gradient(circle at 70% 80%,
+      rgba(255, 255, 255, 0.18) 0%,
+      transparent 30%);
+  z-index: 2;
+}
+
+/* 縁の光のリング */
+#cursor-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.1) 40%,
+    rgba(255, 255, 255, 0.1) 60%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
